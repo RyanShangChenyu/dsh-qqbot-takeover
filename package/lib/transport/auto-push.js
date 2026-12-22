@@ -39,7 +39,7 @@ export class AutoPush {
   }
   command(scope,peer,sender,raw){
     if(!this.manager.takeover.allowed(scope,peer,sender))return '推送仅限私聊单一白名单，且群聊关闭。';
-    const arg=raw.trim().toLowerCase();
+    const arg=raw.trim().replace(/\s+/g,' ').toLowerCase();
     if(!arg||arg==='status')return '自动推送状态：'+(this.authorized()?(this.state.mode==='all'?'全部工作区':'仅验收工作区'):'关闭')+'。/push test 仅验收；/push all confirm 开启全部工作区；/push off 关闭。';
     if(arg==='all')return '这会把所有已登记的非 QQ 工作区未来完成的可见文字回复及明确交付的图片、视频发送到你的私人 QQ，可能包含工作内容。确认请发 /push all confirm；仅验收用 /push test。';
     const mode=arg==='test'?'test':arg==='all confirm'?'all':arg==='off'?'off':undefined;

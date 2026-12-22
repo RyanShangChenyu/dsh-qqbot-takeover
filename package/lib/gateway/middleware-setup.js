@@ -69,7 +69,7 @@ export function setupMiddlewares(bot, config, manager, logger) {
     bot.use(limit);
     // 8. 斜杠命令（在 concurrencyGuard 之前，命令匹配后不排队直接响应）
     const slash = slashCommand({
-        // 关闭 autoHelp：help 命令由 qqbot 注册为 /bot-help，
+        // 关闭 autoHelp：help 命令由 qqbot 注册为 /help，
         // 避免 SDK 再自动注册一个无前缀的 /help 造成重复
         autoHelp: false,
         commands: buildCommandList({ manager, config, logger }),
@@ -79,7 +79,7 @@ export function setupMiddlewares(bot, config, manager, logger) {
         if (ctx.message.content.trim().startsWith('/')) {
             const service = manager.accountAccess;
             const error = service ? service.commandAccessError(ctx.message.senderId) : '斜杠命令服务尚未就绪。';
-            await ctx.bot.sendText(ctx.replyTarget, error ?? '未知命令，请发送 /bot-help 查看可用命令。');
+            await ctx.bot.sendText(ctx.replyTarget, error ?? '未知命令，请发送 /help 查看可用命令。');
             ctx.stop(error ? 'slash-command-access-denied' : 'unknown-command');
             return;
         }

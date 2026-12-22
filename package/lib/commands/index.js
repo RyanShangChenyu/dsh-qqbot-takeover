@@ -1,3 +1,4 @@
+import { recentCommands } from './recent.js';
 import { takeoverCommands } from "./takeover.js";
 import { getScopePeer } from "../shared/index.js";
 import { newCommand, compactCommand, unarchiveCommand } from "./session.js";
@@ -12,6 +13,7 @@ import { pingCommand, versionCommand, stopCommand, meCommand } from "./misc.js";
 export function buildCommandList(deps) {
     const commands = [
         ...takeoverCommands(deps),
+        ...recentCommands(deps),
         // 通用能力（底层 agent）
         newCommand(deps),
         unarchiveCommand(deps),
@@ -35,8 +37,8 @@ export function buildCommandList(deps) {
             if (error) return Promise.resolve(error);
             const {scope,peerId}=getScopePeer(ctx);
             const primary=Array.isArray(command.name)?command.name[0]:command.name;
-            if (deps.manager.takeover.pinned(scope,peerId) && !['sessions','switch','push','bot-help','bot-ping','bot-version','bot-me'].includes(primary)) {
-              return Promise.resolve('接管模式中：为保护原会话设置，请先 /switch main，再使用此命令。');
+            if (deps.manager.takeover.pinned(scope,peerId) && !['resume','exit','sessions','switch','workspace','threads','sync','media','images','videos','push','help','ping','version','me','status','stop','new'].includes(primary)) {
+              return Promise.resolve('接管模式中，请先 /exit 返回原 QQ 会话，再使用此命令。');
             }
             return original(ctx);
         };

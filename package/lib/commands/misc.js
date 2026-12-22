@@ -2,7 +2,7 @@ import { getScopePeer, PLUGIN_VERSION, sendMarkdownChunked } from "../shared/ind
 /** /bot-ping — 测试当前 dsh 与 QQ 连接的网络延迟 */
 export function pingCommand() {
     return {
-        name: 'bot-ping',
+        name: ['ping','bot-ping'],
         category: 'qqbot',
         scope: 'all',
         description: '测试当前 dsh 与 QQ 连接的网络延迟',
@@ -34,7 +34,7 @@ export function pingCommand() {
 /** /bot-version — 查看版本信息 */
 export function versionCommand({ manager }) {
     return {
-        name: 'bot-version',
+        name: ['version','bot-version'],
         category: 'qqbot',
         scope: 'all',
         description: '查看版本信息',
@@ -53,7 +53,7 @@ export function versionCommand({ manager }) {
  */
 export function meCommand({ config }) {
     return {
-        name: 'bot-me',
+        name: ['me','bot-me'],
         category: 'qqbot',
         scope: 'all',
         description: '查看你的 OpenID',
@@ -68,17 +68,22 @@ export function meCommand({ config }) {
         },
     };
 }
-/** /stop — 中止当前生成（隐藏） */
+/** /stop — 中止当前生成 */
 export function stopCommand({ manager }) {
     return {
         name: 'stop',
         category: 'agent',
         scope: 'all',
         description: '中止当前生成',
-        hidden: true,
         handler: (cmdCtx) => {
             const { scope, peerId } = getScopePeer(cmdCtx);
-            const record = manager.getSessionRecord(scope, peerId);
+            const t = manager.takeover;
+            const pinned = t.pinned(scope,peerId);
+            const record = pinned ? t.byId(pinned) : manager.getSessionRecord(scope, peerId);
+            // Never cancel an unrelated desktop turn, even if the agent is running.
+            if (pinned && (!t.allowed(scope,peerId,cmdCtx.message.senderId) || !record?.qqTurn ||
+                record.peerId !== peerId || record.senderId !== cmdCtx.message.senderId))
+                return '没有可停止的 QQ 任务。桌面端任务请在原会话中停止。';
             // 会话存在不等于正在生成：只有 agent 处于 running 才算有进行中的回复
             if (record === undefined || record.agent.status !== 'running') {
                 return '当前没有进行中的生成';

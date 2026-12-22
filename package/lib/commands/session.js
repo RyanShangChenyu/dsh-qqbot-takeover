@@ -8,6 +8,13 @@ export function newCommand({ manager }) {
         description: '开始新会话（清空上下文）',
         handler: (cmdCtx) => {
             const { scope, peerId } = getScopePeer(cmdCtx);
+            const t = manager.takeover;
+            if (t.pinned(scope,peerId)) {
+                if (!t.allowed(scope,peerId,cmdCtx.message.senderId)) return '接管授权已变更。';
+                if (t.hasActive(scope,peerId) || manager.getSessionRecord(scope,peerId)?.agent?.status === 'running')
+                    return '当前任务尚未结束，请稍后再试。';
+                t.pins.delete(scope+':'+peerId);
+            }
             void manager.remove(scope, peerId);
             return '已开启新会话 ✓';
         },
