@@ -11,6 +11,8 @@ import { ARCHIVED_SESSION_NOTICE, SESSION_BUSY_NOTICE } from "../shared/session-
  * 只说没成功、请重发，不把内部错误文本抛给用户。
  */
 export function sessionFailureReply(err) {
+    if (err?.code === 'takeover-preset')
+        return '原会话预设不可用，未发送消息。请在 DSH 桌面端打开原会话并确认预设后再试。';
     switch (classifySessionError(err)) {
         case 'session-archived':
             return ARCHIVED_SESSION_NOTICE;

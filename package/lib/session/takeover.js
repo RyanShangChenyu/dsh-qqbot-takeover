@@ -194,9 +194,13 @@ export class Takeover {
       let agent = m.agents.get(id);
       if (!agent) {
         const preset = await m.resolvePersistedPreset(id);
-        if (!preset) fail('不能确认原会话的 Agent 预设');
-        const composed = await m.composePreset(preset);
-        handle = await m.resumeWithOwnershipRetry({ resumeSessionId: id, ...(composed.setup ? { setup: composed.setup } : {}) });
+        // Ordinary QQ sessions may use host defaults. A takeover must never
+        // substitute the bot's preset or an unresolved host default.
+        const composed = preset && await m.composePreset(preset);
+        if (!composed || composed.agentPreset !== preset || typeof composed.setup !== 'function')
+          throw Object.assign(new Error('不能确认原会话的 Agent 预设'), { code:'takeover-preset' });
+        if (!this.allowed(scope,peer,sender) || this.pins.get(key) !== id) fail('接管授权已变更');
+        handle = await m.resumeWithOwnershipRetry({ resumeSessionId: id, setup: composed.setup });
         agent = handle.agent;
       }
       if (!agent || agent.id !== id || agent.status !== 'idle') throw new SessionBusyError(id);

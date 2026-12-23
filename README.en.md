@@ -6,6 +6,8 @@ See the [Chinese documentation](README.md) for full instructions, commands, limi
 
 ## Find a command
 
+Takeover reuses the live desktop agent. For a closed session the plugin checks the original preset before resuming. If it cannot load the same preset, it stops before submitting the message. Open the session in DSH and check its preset before retrying.
+
 Send `/help` to see grouped commands, `/help push` or `/help resume` for examples, and `/help keyword` to search. Use `/workspace`, `/workspace 2` and `/switch 1` to select by workspace. Use `/sync` for a recent recap of the selected session and `/media`, `/images` or `/videos` for explicitly presented workspace attachments. These manual requests read only complete turns within the last 512 non-inherited events.
 
 ## Find a session
@@ -14,7 +16,7 @@ Use `/resume` for recent sessions or `/resume keywords` to filter workspace name
 
 ## Quick start
 
-1. Download the [installable package](dist/tencent-connect-dsh-qqbot-0.5.6-takeover.5.tgz).
+1. Download the [installable package](dist/tencent-connect-dsh-qqbot-0.5.6-takeover.6.tgz).
 2. In DSH Desktop, open Plugins → Add Plugin and enter the absolute local path of the downloaded archive. It replaces the same upstream package; do not run two instances.
 3. Bind your QQ bot in Settings if needed. Set private access to an allowlist containing exactly your own account and disable group access.
 4. Send `/resume` in QQ, tap a command or type `/resume 2`, check the selected title, then send your next prompt. Use `/exit` to return to the original QQ session.

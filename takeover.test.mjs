@@ -120,12 +120,35 @@ function fixture(){
   agents:{get:id=>id===agent.id?agent:undefined},getSessionRecord:()=>undefined,
   sessionKey:()=> 'original-qq-key',
   resolvePersistedPreset:async id=>id==='session-two'?'original-custom-preset':undefined,
-  composePreset:async id=>{assert.equal(id,'original-custom-preset');return {setup:()=>{}}},
+  composePreset:async id=>{assert.equal(id,'original-custom-preset');return {agentPreset:id,setup:()=>{}}},
   resumeWithOwnershipRetry:async opts=>{resumes++;assert.equal(opts.resumeSessionId,'session-two');assert.ok(opts.setup);assert.equal('agentOptions' in opts,false);return {agent:{id:opts.resumeSessionId,status:'idle'},dispose:async()=>{disposed++}}}
  };
  const t=new Takeover(manager); manager.takeover=t; manager.findBySessionId=id=>t.byId(id);
  return {t,agent,manager,services,stats:()=>({resumes,disposed,closed}),setAccess:a=>{access=a}};
 }
+
+test('closed takeover never substitutes a missing or different preset',async()=>{
+  for (const invalid of [{},{agentPreset:'original-custom-preset'},{agentPreset:'default',setup:()=>{}}]) {
+    const f=fixture();
+    await f.t.list(scope,peer,owner,'Project B');
+    await f.t.select(scope,peer,owner,'1');
+    f.manager.composePreset=async()=>invalid;
+    await assert.rejects(f.t.acquire(scope,peer,owner,target),{code:'takeover-preset'});
+    assert.equal(f.stats().resumes,0);
+    assert.equal(f.t.hasActive(scope,peer),false);
+  }
+});
+test('revoking the owner while resolving a preset prevents opening a handle',async()=>{
+  const f=fixture();
+  await f.t.list(scope,peer,owner,'Project B');
+  await f.t.select(scope,peer,owner,'1');
+  f.manager.composePreset=async id=>{
+    f.setAccess({c2cMode:'allowlist',groupMode:'disabled',c2cAllow:['other']});
+    return {agentPreset:id,setup:()=>{}};
+  };
+  await assert.rejects(f.t.acquire(scope,peer,owner,target),/授权/);
+  assert.equal(f.stats().resumes,0);
+});
 
 function picker() {
   const f = fixture();
